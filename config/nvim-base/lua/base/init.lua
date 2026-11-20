@@ -617,6 +617,9 @@ require("lsp.rust_analyzer")
 -- Go
 require("lsp.gopls")
 
+-- Java (Eclipse JDT LS)
+require("lsp.jdtls")
+
 -- TypeScript / JavaScript
 require("lsp.tsserver")
 
