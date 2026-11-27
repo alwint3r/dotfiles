@@ -419,16 +419,22 @@ vim.keymap.set('n', '<leader>gs', function()
 end, { desc = 'Advanced Git Search' })
 
 local toggleterm_shell = nil
+local toggleterm_open_mapping = '<C-g>'
 if vim.fn.has('win32') == 1 then
 	if vim.fn.executable('pwsh') == 1 then
 		toggleterm_shell = 'pwsh'
 	else
 		toggleterm_shell = 'powershell'
 	end
+
+	-- Rex reserves Ctrl+G for its favorites picker on Windows.
+	if vim.env.TERM_PROGRAM == 'rex' then
+		toggleterm_open_mapping = '<F8>'
+	end
 end
 
 require('toggleterm').setup({
-	open_mapping = '<C-g>',
+	open_mapping = toggleterm_open_mapping,
 	direction = 'horizontal',
 	shade_terminal = true,
 	shell = toggleterm_shell,
