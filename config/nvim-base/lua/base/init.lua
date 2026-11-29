@@ -626,3 +626,6 @@ require("lsp.ruff")
 
 -- Swift
 require("lsp.sourcekit")
+
+-- PowerShell (Windows only)
+require("lsp.powershell_es")
