@@ -51,6 +51,15 @@ return {
 			repo = 'https://github.com/alex-pinkus/tree-sitter-swift.git',
 			revision = '31d17fe7e818a2048c808b5c6fdc2dc792f4f5b5',
 		},
+		{
+			-- Pinned past nvim-treesitter's older roc revision for the modern
+			-- (Zig compiler) syntax. Intentionally absent from `queries.core`:
+			-- nvim-treesitter's roc queries target the old grammar and would
+			-- overwrite the grammar's own matching queries.
+			lang = 'roc',
+			repo = 'https://github.com/faldor20/tree-sitter-roc.git',
+			revision = '19cc6243c82b2f706810ea71fb8d89000b68b335',
+		},
 	},
 	queries = {
 		core = {
