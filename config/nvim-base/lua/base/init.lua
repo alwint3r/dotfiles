@@ -334,6 +334,27 @@ require('nvim-tree').setup({
 -- watchers are disabled, but the plugin leaves that compatibility field empty.
 require('nvim-tree.git').config = require('nvim-tree.config').g
 
+-- Neovim 0.13 can return forward slashes for :h on Windows. NvimTree then
+-- misses the Git root and loops at C:/. Match the root to :h during the walk.
+if vim.fn.has('win32') == 1 and vim.fn.fnamemodify([[C:\dir\file]], ':h') == 'C:/dir' then
+	local git_utils = require('nvim-tree.git.utils')
+	local collect_dirs = git_utils.project_files_to_project_dirs
+	git_utils.project_files_to_project_dirs = function(files, root)
+		local git_root = root:gsub('\\', '/')
+		local dirs = collect_dirs(files, git_root)
+
+		-- Tree nodes look up direct and indirect Git status by Windows path.
+		for kind, statuses in pairs(dirs) do
+			local windows_paths = {}
+			for path, status in pairs(statuses) do
+				windows_paths[path:gsub('/', '\\')] = status
+			end
+			dirs[kind] = windows_paths
+		end
+		return dirs
+	end
+end
+
 vim.keymap.set('n', '<leader>e', '<cmd>NvimTreeToggle<cr>')
 vim.keymap.set('n', '<leader>ntf', '<cmd>NvimTreeFocus<cr>')
 vim.keymap.set('n', '<leader>ntr', '<cmd>NvimTreeRefresh<cr>', { desc = 'NvimTree: refresh' })
