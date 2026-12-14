@@ -5,54 +5,11 @@ description: Refactor existing code using Casey Muratori-style semantic compress
 
 # Semantic Compression Refactor
 
-Refactor concrete, working code by finding repeated semantics and expressing those semantics once. Optimize for the total human effort required to write, understand, debug, modify, extend, and maintain the code over its useful lifetime—not for line count alone.
+Find repeated behavior in working code and express it once when this reduces the effort to understand, debug, and maintain the program. Use this workflow for reviews, proposals, or implementation of an existing-code refactor.
 
-## Scope
+Require at least two real uses of the same operation before extracting reusable code. With only one use, keep the implementation concrete. A private helper can still clarify a coherent step. Stop if the evidence only supports superficial similarity, or if sharing would hide important behavior.
 
-Use this skill to refactor existing source code when the goal is to:
-
-- remove duplicated or substantively similar behavior;
-- extract reusable operations from at least two real instances;
-- gather repeatedly shared, interacting state into a minimal data structure;
-- make common operations easier to read, modify, debug, and extend;
-- reduce lifetime development effort without hiding unique behavior.
-
-Do not use this skill for:
-
-- general implementation or execution planning;
-- ExecPlan creation;
-- requirements, prompt, or prose summarization;
-- greenfield architecture design;
-- speculative API, framework, or class-hierarchy design;
-- extracting reusable code from zero or one real instance.
-
-If the user requests an ExecPlan, use the ExecPlan workflow instead. This skill does not create a competing brief or plan artifact.
-
-## Core Principles
-
-1. **Begin with concrete behavior.** Read the implementation and understand what each case actually does before proposing structure.
-2. **Make code usable before making it reusable.** Keep a one-off case direct and local until repetition provides evidence for reuse.
-3. **Require at least two real instances.** Do not invent a second consumer or hypothetical future requirement to justify extraction.
-4. **Compress semantics, not text.** Similar syntax is not enough; the instances must perform the same or substantively similar operation.
-5. **Extract bottom-up.** Let names, helper operations, shared state, and larger structure emerge from working details.
-6. **Keep unique behavior local.** Do not force unlike cases through flags, callbacks, inheritance, or generic machinery merely to reduce duplication.
-7. **Prefer the smallest justified representation.** Introduce only what the real instances prove is useful.
-8. **Preserve required behavior, quality, and performance.** Compression is unsuccessful if it makes the program less suitable for its actual uses.
-
-## Reuse Threshold
-
-Do not extract reusable code until at least two real instances exist in the codebase.
-
-The instances must:
-
-- be concrete, current uses rather than imagined examples;
-- perform the same or substantively similar semantic operation;
-- provide enough variation to reveal what is truly shared;
-- preserve identifiable case-specific behavior outside the shared extraction.
-
-One instance is usable code. Two or more instances provide evidence from which reusable code can be derived. If only one instance exists, keep it concrete and record the possible repetition as an observation rather than adding an abstraction.
-
-Existing externally imposed interfaces or repository conventions may still need to be obeyed, but they are constraints—not evidence for inventing additional reusable layers.
+Consult the [method reference](references/casey-semantic-compression.md) for the original rationale and examples of shared working state or incremental extraction.
 
 ## Workflow
 
@@ -115,20 +72,7 @@ Convert one concrete instance at a time. After each conversion:
 
 Prefer small, reversible edits over a simultaneous rewrite of every candidate.
 
-### 6. Evaluate the compression
-
-A successful refactor should:
-
-- represent genuinely repeated semantics once;
-- leave unique code uncomplicated and local;
-- make a future similar case require less human effort;
-- improve or preserve readability, debugging, and modification;
-- preserve required behavior, quality, and performance;
-- avoid unnecessary indirection.
-
-Fewer lines alone do not prove semantic compression.
-
-### 7. Handle later uses deliberately
+### 6. Evaluate later uses
 
 When another potential consumer appears:
 
@@ -140,8 +84,6 @@ When another potential consumer appears:
 Do not force every similar-looking operation through the same abstraction.
 
 ## Output Modes
-
-Follow the user's requested operation:
 
 ### Refactoring review
 
@@ -162,36 +104,12 @@ Do not recommend an extraction unless at least two concrete instances can be cit
 
 ### Refactoring proposal
 
-Describe the smallest bottom-up transformation, affected files, incremental sequence, and validation. This is a focused refactoring proposal, not an ExecPlan.
+Describe the smallest bottom-up transformation, affected files, incremental sequence, and validation. Leave the code unchanged.
 
 ### Refactoring implementation
 
-When the user requests implementation, apply the transformation incrementally, preserve repository conventions, and run the relevant checks. Do not create a separate compressed brief or decompressed plan unless explicitly requested.
+Apply the transformation incrementally. Run the available checks and report results, including unverified behavior or performance. Follow project rules for any proposed changes to tests.
 
-## Validation Checklist
+## Final review
 
-Before completing a review, proposal, or implementation, verify:
-
-- at least two concrete instances justified every new reusable extraction;
-- the shared operation represents semantic repetition rather than visual similarity;
-- case-specific behavior remains local and understandable;
-- no speculative flags, callbacks, layers, or consumers were introduced;
-- names reflect the problem-domain operation rather than a vague generic mechanism;
-- relevant behavior and tests pass after implementation;
-- performance-sensitive paths retain required characteristics;
-- the result lowers expected lifetime development effort rather than only reducing text.
-
-## Guardrails
-
-- Do not model nouns into class hierarchies before examining concrete procedures.
-- Do not introduce reusable code from zero or one real instance.
-- Do not optimize for line count alone.
-- Do not hide unique behavior behind generic machinery.
-- Do not introduce options merely to force unlike cases together.
-- Do not make code more reusable at the expense of immediate usability.
-- Do not replace straightforward procedural code with unnecessary indirection.
-- Do not assume every duplication should be removed.
-
-## Reference
-
-Read `references/casey-semantic-compression.md` before applying this method. Use it to resolve ambiguity in favor of concrete, bottom-up refactoring and against premature reusable architecture.
+Compare the original and revised call sites. Verify that the shared operation has a clear domain name, that ownership and sequencing remain visible, and that the unique behavior of each case is easy to inspect. If the result needs unrelated flags, callbacks, or layers to handle differences, narrow the extraction or leave the cases separate.

@@ -42,11 +42,13 @@ Do not interact with or close an unfamiliar session merely because it appears in
 By default, keep browser state in memory. Persistent profiles can retain credentials, history, and site data on disk. Use them only when the user explicitly requests state persistence.
 
 ```bash
-# Explicitly authorized, task-owned persistent profile.
+# Option A: task-owned persistent profile.
 playwright-cli -s=task open https://example.com --persistent
+playwright-cli -s=task close
 
-# Explicitly authorized profile directory created for this task.
-playwright-cli -s=task open https://example.com --profile=/tmp/playwright-task/profile
+# Option B: a new profile directory inside the private workspace.
+playwright-cli -s=task open https://example.com --profile="${work:?}/profile"
+playwright-cli -s=task close
 ```
 
 Never point `--profile` at a person's normal browser profile unless the user explicitly requests that exact profile and accepts the exposure risk. Do not reuse a task profile across unrelated origins or users.
@@ -58,27 +60,21 @@ Connecting through `--extension` can expose an existing browser session and is s
 Use reviewed project configuration when it is part of the requested workflow:
 
 ```bash
-playwright-cli -s=task open http://localhost:3000 --config=.playwright/my-cli.json
+playwright-cli -s=task open http://localhost:3000 --config=/absolute/project/path/.playwright/my-cli.json
+playwright-cli -s=task close
 playwright-cli -s=task open http://localhost:3000 --browser=firefox
+playwright-cli -s=task close
 ```
 
 Inspect unfamiliar configuration before using it because it may select persistent profiles, proxies, downloads, or other sensitive paths.
 
 ## Destructive Session Commands
 
-These commands can affect state beyond the current page:
+These operations require explicit approval. Check ownership and affected sessions first.
 
-```bash
-playwright-cli -s=task delete-data
-playwright-cli close-all
-playwright-cli kill-all
-```
-
-Rules:
-
-- `delete-data` may target only a profile created for the current task, unless the user explicitly authorizes deletion of another profile.
-- Do not use `close-all` for routine cleanup; close task-owned named sessions individually.
-- Do not use `kill-all` unless task-owned Playwright CLI processes are stuck, targeted closure failed, and unrelated sessions will not be disrupted.
+- `delete-data` removes profile data. Restrict it to the named, closed, task-owned profile.
+- `close-all` closes multiple sessions. Prefer individual closes.
+- `kill-all` is a last resort for stuck task-owned processes after targeted closure fails. Skip it if unrelated sessions could be affected.
 - Never delete stale profiles or session data solely to free disk space without confirming ownership.
 
 ## Concurrent Sessions

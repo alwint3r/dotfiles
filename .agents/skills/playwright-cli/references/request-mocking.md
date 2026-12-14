@@ -16,6 +16,7 @@ Intercept, mock, modify, and block network requests inside an authorized browser
 ## CLI Route Commands
 
 ```bash
+# Requires open session: request-mock
 # Mock with custom status
 playwright-cli -s=request-mock route "**/*.jpg" --status=404
 
@@ -53,6 +54,7 @@ For conditional responses, request body inspection, response modification, or de
 ### Conditional Response Based on Request
 
 ```bash
+# Requires open session: request-mock
 playwright-cli -s=request-mock run-code "async page => {
   await page.route('**/api/login', route => {
     const body = route.request().postDataJSON();
@@ -70,6 +72,7 @@ playwright-cli -s=request-mock run-code "async page => {
 `route.fetch()` sends a real request. Confirm the origin and request are authorized, and avoid logging the returned payload.
 
 ```bash
+# Requires open session: request-mock
 playwright-cli -s=request-mock run-code "async page => {
   await page.route('**/api/user', async route => {
     const response = await route.fetch();
@@ -83,6 +86,7 @@ playwright-cli -s=request-mock run-code "async page => {
 ### Simulate Network Failures
 
 ```bash
+# Requires open session: request-mock
 playwright-cli -s=request-mock run-code "async page => {
   await page.route('**/api/offline', route => route.abort('internetdisconnected'));
 }"
@@ -92,6 +96,7 @@ playwright-cli -s=request-mock run-code "async page => {
 ### Delayed Response
 
 ```bash
+# Requires open session: request-mock
 playwright-cli -s=request-mock run-code "async page => {
   await page.route('**/api/slow', async route => {
     await new Promise(r => setTimeout(r, 3000));

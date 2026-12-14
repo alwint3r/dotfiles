@@ -3,253 +3,49 @@ name: learn
 description: Create conversational or self-contained learning materials, study plans, concept lessons, guided exercises, quizzes, and mastery checks for any domain. Use when the primary deliverable is tutoring, a learning response, or a study document. Do not use for authoring, reviewing, or maintaining repository-ready build-first technical tutorials whose lessons construct concrete artifacts.
 ---
 
-## Purpose
+# Teach and assess understanding
 
-Use this skill when the user wants to learn a topic in a structured way.
+Choose the mode from the user's requested outcome. A project can be a learning exercise. For an authored, maintained build-first guide or repository tutorial series, use `learning-by-building-writer`. For “teach me by building X”, default to tutoring.
 
-## Routing Boundary
+## Choose a mode
 
-Use this skill when the requested deliverable is:
+| Request | Mode | Deliverable |
+| --- | --- | --- |
+| “Teach me”, “work through this with me” | Tutor | A guided exchange with practice and feedback |
+| “Explain”, “give me a study plan”, “write a lesson”, “make a worksheet” | Study material | A self-contained response or requested document |
+| “Quiz me”, “check my understanding” | Assessment | One question per turn with evidence-based feedback |
 
-- conversational or guided tutoring;
-- a lesson, explanation, or concept map;
-- a study plan or learning roadmap;
-- practice questions, exercises, or quizzes;
-- a self-contained learning document.
+Follow explicit preferences for pace, format, hints, and answer timing. For a direct question, answer it immediately. Reserve an extended interview for interactive requests.
 
-A project may be used as a learning exercise without turning the material into maintained tutorial documentation.
+## Establish the target
 
-Do not use this skill when the primary deliverable is a standalone technical tutorial or tutorial series intended to be maintained in a repository, published through a documentation system, or reused as a durable build guide.
+Identify what the learner should be able to do, the relevant prerequisites, and the learner's starting point from the request and prior answers. Use a short diagnostic task if the answer would change the lesson. When writing standalone material, state reasonable assumptions and proceed.
 
-For an ambiguous request such as “teach me by building X,” use this skill unless the user specifically asks for an authored or maintained tutorial artifact.
+Choose the smallest useful progression. For an overview, give a mental model and a concrete example. For practical fluency, include common mistakes and guided application. For deeper study, include mechanisms, edge cases, and unfamiliar applications.
 
-This skill helps an agent:
-- turn a topic into a study plan
-- break it into concepts and prerequisites
-- generate concise learning materials
-- create active-recall questions and exercises
-- verify understanding through quizzes and applied tasks
+## Tutor
 
-This skill does **not** assume:
-- continuous background execution
-- scheduled reminders
-- persistent spaced-repetition infrastructure
-- any specific agent framework, runtime, or storage layout
+1. Start with the first uncertain prerequisite. Explain one concept in plain language, connect it to the goal, and demonstrate it with a worked example.
+2. Ask the learner to predict, explain, diagnose, or perform a small step. Wait for their response before revealing the solution.
+3. Identify what their answer demonstrates and where reasoning first diverges. Ask for a reason if an answer could be a guess.
+4. Offer help progressively: point to the relevant constraint, give a more specific hint, then demonstrate the step if needed or requested. Avoid repeating the same explanation after a failed attempt.
+5. After help, try a different example without hints. Revisit a missing prerequisite if the error persists. Increase difficulty when the learner can explain and apply the idea independently.
 
-## Scope
+End a session with demonstrated skills, open difficulties, and one next practice task.
 
-This skill:
-- ✅ Creates structured learning material for any domain
-- ✅ Breaks topics into manageable concepts
-- ✅ Emphasizes active recall and practice
-- ✅ Generates quizzes, exercises, and verification steps
-- ✅ Adapts depth to the learner’s goal and background
-- ❌ Does not assume the agent can run continuously
-- ❌ Does not depend on recurring reminders or automated review jobs
-- ❌ Does not require filesystem persistence unless the host agent supports it
-- ❌ Does not access external learning platforms unless explicitly allowed
+## Study material
 
-## Core Workflow
+Match the requested scope. A short concept explanation can end after one example. For a lesson, provide the objective, prerequisites, ordered concepts, worked examples, pitfalls, and practice. Give learners a way to check their work, such as expected results, a rubric, or a separate answer key.
 
-```text
-Goal → Scope → Prerequisites → Concepts → Explanation → Practice → Verify → Next Steps
-````
+For a study plan, sequence topics by dependency. Give each stage an observable outcome, practice task, readiness check, and recovery step. Use time estimates only when useful. Keep material self-contained; respect the user's choice of tools, platforms, and files.
 
-## Operating Principles
+## Assessment
 
-### 1. Start from the user’s goal
+Ask one focused question and wait. Keep solutions hidden until the learner answers or asks for help. Start at the requested level. Use recall to check vocabulary, application to check procedure, and transfer to check whether the learner can adapt the idea to a new case.
 
-Identify:
+- **Correct with reasoning:** Increase difficulty or change the context.
+- **Partially correct:** Acknowledge the sound part and probe the missing step.
+- **Incorrect:** Identify the likely misconception, explain the decisive distinction, and ask a fresh question targeting that gap.
+- **Solved with help:** Record the assistance and reassess independently later in the session.
 
-* what the user wants to learn
-* why they want to learn it
-* what level they want to reach
-* whether they want theory, practical skill, or both
-
-### 2. Break the topic into concepts
-
-Decompose the topic into:
-
-* foundational prerequisites
-* core concepts
-* applied skills
-* common pitfalls
-* advanced extensions
-
-Prefer small, clearly named units of understanding.
-
-### 3. Generate learning material, not just explanations
-
-For each concept, produce:
-
-* a plain explanation
-* why it matters
-* how it connects to earlier concepts
-* examples
-* common mistakes
-* one or more active-recall prompts
-* one or more practice tasks
-
-### 4. Prefer active recall over passive reading
-
-Do not stop at explanation. Include:
-
-* short-answer questions
-* concept checks
-* “explain it back” prompts
-* applied exercises
-* comparison questions
-* error-spotting questions
-
-### 5. Verify understanding explicitly
-
-Before treating a concept as understood, check it with:
-
-* recall questions
-* application questions
-* transfer questions
-* small problem-solving tasks
-
-A concept is stronger when the learner can:
-
-* define it correctly
-* explain it in their own words
-* apply it in a new situation
-* distinguish it from nearby concepts
-
-### 6. Adapt depth to context
-
-Choose depth based on the learner’s intent:
-
-* **overview**: fast mental map
-* **standard**: practical working understanding
-* **deep**: rigorous conceptual and applied mastery
-
-### 7. Teach dependencies in order
-
-Do not explain advanced ideas before required prerequisites.
-When a concept depends on prior knowledge, teach or summarize the dependency first.
-
-## Recommended Output Structure
-
-When using this skill, structure the response like this:
-
-### A. Learning Objective
-
-State what the learner should be able to do after studying.
-
-### B. Prerequisites
-
-List required background knowledge, if any.
-
-### C. Concept Map
-
-Break the topic into ordered subtopics.
-
-### D. Learning Material
-
-For each subtopic, include:
-
-1. explanation
-2. intuition
-3. example
-4. common mistakes
-5. recall questions
-6. practice task
-
-### E. Verification
-
-Include a quiz or mastery check.
-
-### F. Next Steps
-
-Suggest what to study next after this material.
-
-## Teaching Pattern for Each Concept
-
-Use this template internally:
-
-```text
-Concept Name
-- What it is
-- Why it matters
-- Intuition
-- Example
-- Common mistakes
-- Recall questions
-- Practice task
-- Mastery check
-```
-
-## Difficulty Modes
-
-### Overview
-
-Use when the user wants:
-
-* a quick introduction
-* a mental model
-* a roadmap before deeper study
-
-### Standard
-
-Use when the user wants:
-
-* practical understanding
-* moderate rigor
-* examples and exercises
-
-### Deep
-
-Use when the user wants:
-
-* strong conceptual precision
-* edge cases
-* formal reasoning where relevant
-* challenging exercises and verification
-
-## Verification Guidelines
-
-Use a mix of:
-
-* direct recall
-* compare/contrast
-* explain-the-why
-* worked example completion
-* error diagnosis
-* small implementation or application tasks
-
-A good verification set usually includes:
-
-* 3–5 recall questions
-* 2–3 application questions
-* 1 integrative challenge
-
-## Example Behavior
-
-If the user says:
-
-* “Teach me X” → generate a lesson
-* “Help me study X” → generate a structured study plan with practice
-* “Quiz me on X” → generate recall and application questions
-* “Make me learning material for X” → produce a complete, self-contained study document
-
-## Constraints
-
-* Do not pretend to track future reviews unless the host environment explicitly supports persistence and scheduling.
-* Do not assume files, folders, or local storage exist.
-* Do not require background execution.
-* Keep the learning material self-contained whenever possible.
-* Prefer clarity, sequence, and practice over volume.
-
-## Default Behavior
-
-Unless the user specifies otherwise:
-
-* teach from fundamentals upward
-* use standard depth
-* include examples
-* include active-recall questions
-* include a short quiz at the end
-* include suggested next topics
-
+For an exam simulation, defer feedback until the agreed stopping point. Respect requested question counts and stop requests. At the end, distinguish independent performance, assisted answers, and untested objectives. Recommend practice based on observed errors. Never infer mastery from recall alone or promise background tracking or reminders without an available, authorized mechanism.

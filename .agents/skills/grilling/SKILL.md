@@ -1,11 +1,11 @@
 ---
 name: grilling
-description: Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.
+description: Interview the user one question at a time to stress-test a plan, decision, or idea. Use for explicit requests to be grilled or challenged on reasoning.
 ---
 
-Interview me relentlessly about every aspect of this until we reach a shared understanding. Walk down each branch of the decision tree, resolving dependencies between decisions one-by-one. For each question, provide your recommended answer.
+Identify the decision the user wants to examine. Resolve dependencies first and probe assumptions, trade-offs, and failure cases. Recommend an answer with a short reason for each question.
 
-Ask the questions one at a time, waiting for feedback on each question before continuing. Asking multiple questions at once is bewildering.
+Ask one question at a time and wait for the answer before choosing the next question.
 
 When Pi's `question` tool is available, use it for every interview question instead of asking in normal chat:
 
@@ -18,6 +18,6 @@ When Pi's `question` tool is available, use it for every interview question inst
 
 If the tool is unavailable or reports that there is no interactive UI, ask one question in normal chat, include your recommendation, and wait for a reply.
 
-If a *fact* can be found by exploring the environment (filesystem, tools, etc.), look it up rather than asking me. The *decisions*, though, are mine — put each one to me and wait for my answer.
+Resolve factual questions by inspecting available evidence. Leave decisions to the user.
 
-Do not act on it until I confirm we have reached a shared understanding.
+When the important branches are resolved, summarize agreed decisions, reasons, and open issues. Ask the user to confirm shared understanding. If they disagree, explore the first unresolved point. Keep the interview read-only. Confirmation establishes agreement; any subsequent file changes or implementation require authorization for that work.

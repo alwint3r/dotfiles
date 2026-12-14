@@ -9,9 +9,7 @@ Create frontend experiences that feel deliberate, coherent, and appropriate to t
 
 ## Authority and Precedence
 
-Treat this skill's visual guidance as defaults, not as authority over the project.
-
-For aesthetic and implementation choices, apply requirements in this order:
+Use this order for visual and implementation decisions:
 
 1. The user's explicit brief, constraints, and requested scope.
 2. Existing repository architecture, design-system tokens, brand guidance, components, and interaction conventions.
@@ -32,7 +30,7 @@ Before designing, classify the requested surface:
 - **Existing product extension:** a coherent addition to an established design and interaction system.
 - **Game interface:** only when the user explicitly requests broader art direction; genre, platform, HUD, input, and existing game-art conventions take precedence over this skill's product-UI defaults.
 
-Surface-specific guidance overrides general aesthetic defaults. Do not put a marketing hero on an operational workspace or force a utility application into a poster-like composition.
+For landing pages, product workspaces, and editorial sites, read the matching section of the [surface guidance](references/surfaces.md). Apply surface-specific choices before general aesthetic defaults.
 
 ## Working Model
 
@@ -60,9 +58,9 @@ Do not introduce a new visual language, font, color system, icon family, animati
 
 ## Shared Visual Defaults
 
-Use these as greenfield defaults, not universal rules:
+For a new visual system:
 
-- Start with composition and information hierarchy, not component count.
+- Establish composition and information hierarchy before choosing components.
 - Use whitespace, alignment, scale, cropping, and contrast before adding decorative chrome.
 - Keep the visual system restrained: few type roles, a controlled palette, and consistent spacing.
 - Avoid cosmetic containers around content that works as plain layout.
@@ -81,52 +79,6 @@ Avoid cards that merely wrap ordinary layout. Use a card when it represents a me
 - Do not add external fonts without authorization; use appropriate fallbacks and verify language coverage.
 - Accent-color limits do not include semantic error, warning, success, information, focus, chart, or data-series colors.
 - Never communicate state through color alone.
-
-## Branded Landing Pages
-
-A useful default sequence is:
-
-1. Hero: identity, promise, primary action, and an optional dominant visual.
-2. Support: one concrete feature, offer, or proof point.
-3. Detail: workflow, product depth, atmosphere, or story.
-4. Final action: convert, start, visit, subscribe, or contact.
-
-Hero guidance:
-
-- Prefer one coherent composition over a collage of unrelated UI devices.
-- Use full bleed only when it fits the brief and available assets.
-- On a requested full-bleed page, let the hero run edge-to-edge while constraining the inner text and action column.
-- Keep the headline readable at a glance and the text column stable across responsive crops.
-- Avoid hero cards, stat strips, logo clouds, pill collections, or floating dashboards unless they provide necessary evidence or interaction.
-- Ensure text over imagery maintains sufficient contrast at every supported crop.
-- Preserve a clear primary action.
-
-A hero image should add narrative value without becoming the only carrier of meaning. The page's identity, purpose, and primary action must remain understandable if an image fails to load or cannot be perceived.
-
-## Product Applications and Operational Workspaces
-
-Default to utility, clarity, and dense but readable information:
-
-- start with the working surface rather than a marketing hero;
-- prioritize orientation, status, freshness, scope, and action;
-- organize around the primary workspace, navigation, and only the secondary context users need;
-- use calm surface hierarchy, clear typography, and restrained chrome;
-- preserve established interaction and data-display patterns;
-- use semantic colors and data-visualization colors as required by the domain.
-
-Avoid dashboard-card mosaics, borders around every region, decorative gradients behind routine work, competing action colors, and ornamental icons that do not improve scanning.
-
-Utility headings should identify the area or action directly, such as "Plan status", "Selected KPIs", "Top segments", or "Last sync". If a section does not help someone operate, monitor, understand, or decide, remove it.
-
-## Editorial and Content-Led Websites
-
-Optimize for reading and navigation rather than poster-like impact:
-
-- use a readable measure and resilient typographic hierarchy;
-- make section structure clear through headings, spacing, and navigation;
-- support figures, captions, citations, and related content when relevant;
-- keep long-form content scannable without fragmenting every paragraph into a visual device;
-- ensure decorative treatment does not compete with the content.
 
 ## Imagery and Assets
 
@@ -281,29 +233,6 @@ Before finishing, perform the checks relevant to the project and requested scope
 
 Browser automation may support validation, but it remains subordinate to this skill's design and implementation responsibilities.
 
-## Reject These Failures
+## Handoff
 
-- Replacing an established product language with an unrelated fashionable style.
-- Generic SaaS card grids used as the primary composition.
-- Marketing heroes added to operational workspaces.
-- Imagery that is the only carrier of meaning.
-- Busy imagery behind text or unverified responsive contrast.
-- Strong visual treatment with no clear action or task path.
-- Motion added for recordings rather than user understanding.
-- Interfaces that ignore reduced-motion, keyboard, focus, zoom, or error states.
-- Fabricated metrics, testimonials, capabilities, or proof points.
-- Unauthorized external assets, fonts, or dependencies.
-- Visual polish that breaks loading, long content, localization, or mobile behavior.
-
-## Final Checks
-
-- Does the result fit the user's brief and the existing product?
-- Is the surface type unmistakable from its information and interaction priorities?
-- Can someone understand the page or workspace by scanning its structure?
-- Does each region have a clear responsibility?
-- Are cards and decorative containers semantically justified?
-- Does imagery add value without carrying essential meaning alone?
-- Does motion improve feedback, continuity, or atmosphere, and is reduced motion complete?
-- Are required functional states represented?
-- Is the interface accessible, responsive, performant, and source-grounded?
-- Were unrelated architecture, dependencies, and components left untouched?
+Report what changed and which checks actually ran. Name the viewports and interaction states inspected where relevant. Identify unverified behavior, unavailable browser tooling, and remaining risks. Keep the report proportional to the task.

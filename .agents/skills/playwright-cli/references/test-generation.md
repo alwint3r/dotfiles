@@ -1,6 +1,6 @@
 # Test Generation
 
-Follow [`command-contract.md`](command-contract.md) for the browser session lifecycle used while generating actions.
+Use this workflow only for explicitly requested test changes. For browser validation alone, run existing checks. Keep any necessary disposable verification harness in an OS temporary directory outside the repository and remove it afterward. Follow [the command contract](command-contract.md) for the browser session lifecycle.
 
 Playwright CLI actions may emit corresponding Playwright TypeScript snippets that can be adapted into test files.
 

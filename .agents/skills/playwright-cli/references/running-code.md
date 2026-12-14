@@ -20,6 +20,7 @@ Use `run-code` only for authorized browser operations that the normal CLI comman
 ## Syntax
 
 ```bash
+# Requires open session: task
 playwright-cli -s=task run-code "async page => {
   // Reviewed Playwright code for the requested task.
   return await page.title();
@@ -31,6 +32,7 @@ playwright-cli -s=task run-code "async page => {
 Grant only the permission required by the requested test. Camera, microphone, geolocation, notifications, and clipboard access are sensitive.
 
 ```bash
+# Requires open session: task
 # Synthetic geolocation for an explicitly authorized test origin.
 playwright-cli -s=task run-code "async page => {
   await page.context().grantPermissions(['geolocation'], {
@@ -50,6 +52,7 @@ Do not grant camera, microphone, clipboard, or notification access merely as a c
 ## Media Emulation
 
 ```bash
+# Requires open session: task
 playwright-cli -s=task run-code "async page => {
   await page.emulateMedia({ colorScheme: 'dark' });
 }"
@@ -68,6 +71,7 @@ playwright-cli -s=task run-code "async page => {
 Prefer state-based waits over fixed delays:
 
 ```bash
+# Requires open session: task
 playwright-cli -s=task run-code "async page => {
   await page.locator('.loading').waitFor({ state: 'hidden', timeout: 10000 });
 }"
@@ -82,6 +86,7 @@ Use `networkidle` cautiously because long-lived connections can prevent it from 
 ## Frames
 
 ```bash
+# Requires open session: task
 playwright-cli -s=task run-code "async page => {
   const frame = page.locator('iframe#preview').contentFrame();
   await frame.getByRole('button', { name: 'Continue' }).click();
@@ -92,15 +97,16 @@ Confirm that interactions inside third-party frames are part of the authorized w
 
 ## File Downloads
 
-Downloads can contain sensitive or untrusted content. Save only an expected download to a task-specific location; do not open or execute it automatically.
+Downloads can contain sensitive or untrusted content. Save only an expected download. Replace the path below with the actual absolute path inside the private workspace. Do not open or execute a download automatically.
 
 ```bash
-mkdir -p /tmp/playwright-task/downloads
+# Requires open session: task
+mkdir -p "${work:?}/downloads"
 playwright-cli -s=task run-code "async page => {
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('link', { name: 'Download test report' }).click();
   const download = await downloadPromise;
-  await download.saveAs('/tmp/playwright-task/downloads/report.pdf');
+  await download.saveAs('/absolute/task/directory/downloads/report.pdf');
   return download.suggestedFilename();
 }"
 ```
@@ -110,6 +116,7 @@ playwright-cli -s=task run-code "async page => {
 Clipboard access requires explicit authorization because it may expose data from outside the browser task. Prefer writing a synthetic value over reading the existing clipboard.
 
 ```bash
+# Requires open session: task
 playwright-cli -s=task run-code "async page => {
   await page.evaluate(text => navigator.clipboard.writeText(text), 'Synthetic test value');
 }"
@@ -120,6 +127,7 @@ If clipboard reading is essential, scope permission to the intended origin and d
 ## Minimal Page Information
 
 ```bash
+# Requires open session: task
 playwright-cli -s=task run-code "async page => {
   return { title: await page.title(), url: page.url() };
 }"
@@ -136,6 +144,7 @@ Avoid returning `page.content()` unless full DOM capture is necessary and author
 Return a narrow derived result rather than raw application data:
 
 ```bash
+# Requires open session: task
 playwright-cli -s=task run-code "async page => {
   return await page.evaluate(() => ({
     resultCount: document.querySelectorAll('[data-test=result]').length,
@@ -147,12 +156,13 @@ playwright-cli -s=task run-code "async page => {
 ## Error Handling
 
 ```bash
+# Requires open session: task
 playwright-cli -s=task run-code "async page => {
   try {
     await page.getByRole('button', { name: 'Submit' }).click({ timeout: 1000 });
     return { clicked: true };
   } catch {
-    return { clicked: false, reason: 'button not found' };
+    return { clicked: false, reason: 'click failed' };
   }
 }"
 ```
@@ -164,14 +174,15 @@ Do not return stack traces or page data that may contain secrets unless they are
 Before collecting information from multiple pages, confirm that automated access is permitted and keep request volume low:
 
 ```bash
-playwright-cli -s=task run-code "async page => {
+# Requires open session: task
+playwright-cli -s=task run-code 'async page => {
   const counts = [];
   for (let i = 1; i <= 3; i++) {
     await page.goto(`http://localhost:3000/test-results?page=${i}`);
-    counts.push(await page.locator('[data-test=result]').count());
+    counts.push(await page.locator("[data-test=result]").count());
   }
   return counts;
-}"
+}'
 ```
 
 Close the named session after custom-code work completes.

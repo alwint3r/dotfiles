@@ -19,20 +19,22 @@ Follow the lifecycle ordering in [`command-contract.md`](command-contract.md): o
 
 Storage-state files can contain cookies and local-storage values sufficient to impersonate a user.
 
-Save from an already-open, explicitly authorized authenticated session:
+Save from an already-open, explicitly authorized authenticated session into the private directory created during preflight. Use the same recorded directory when restoring. Never overwrite an existing state file.
 
 ```bash
-mkdir -p /tmp/playwright-task
-chmod 700 /tmp/playwright-task
-playwright-cli -s=authenticated-task state-save /tmp/playwright-task/auth-state.json
-chmod 600 /tmp/playwright-task/auth-state.json
+# Requires open session: authenticated-task
+umask 077
+state="${work:?}/auth-state.json"
+if [ -e "$state" ]; then exit 1; fi
+playwright-cli -s=authenticated-task state-save "$state" || exit 1
+chmod 600 "$state"
 ```
 
 Restore into a new isolated session before navigating to the target origin:
 
 ```bash
 playwright-cli -s=restored-task open about:blank
-playwright-cli -s=restored-task state-load /tmp/playwright-task/auth-state.json
+playwright-cli -s=restored-task state-load "${work:?}/auth-state.json"
 playwright-cli -s=restored-task goto https://example.com
 playwright-cli -s=restored-task close
 ```
@@ -40,7 +42,7 @@ playwright-cli -s=restored-task close
 Remove task-created state when it is no longer needed:
 
 ```bash
-rm -f /tmp/playwright-task/auth-state.json
+rm -f "${work:?}/auth-state.json"
 ```
 
 Do not save authenticated state to a generic repository-root filename such as `auth.json`.
@@ -52,6 +54,7 @@ Do not use general cookie-listing commands: they can print authentication values
 Use only synthetic, non-secret values when setting cookies for a test:
 
 ```bash
+# Requires open session: task
 playwright-cli -s=task cookie-set test_variant variant-a --domain=example.com --path=/ --secure --sameSite=Lax
 playwright-cli -s=task cookie-delete test_variant
 ```
@@ -61,6 +64,7 @@ playwright-cli -s=task cookie-delete test_variant
 ## Local Storage
 
 ```bash
+# Requires open session: task
 playwright-cli -s=task localstorage-get theme
 playwright-cli -s=task localstorage-set theme dark
 playwright-cli -s=task localstorage-delete theme
@@ -71,6 +75,7 @@ Use `localstorage-list` only when all values are known to be non-sensitive. `loc
 For multiple non-sensitive test preferences:
 
 ```bash
+# Requires open session: task
 playwright-cli -s=task run-code "async page => {
   await page.evaluate(() => {
     localStorage.setItem('theme', 'dark');
@@ -82,6 +87,7 @@ playwright-cli -s=task run-code "async page => {
 ## Session Storage
 
 ```bash
+# Requires open session: task
 playwright-cli -s=task sessionstorage-get step
 playwright-cli -s=task sessionstorage-set step 3
 playwright-cli -s=task sessionstorage-delete step
@@ -94,19 +100,14 @@ Use `sessionstorage-list` and `sessionstorage-clear` only under the same minimum
 Inspect or delete IndexedDB only when required by the test. Database contents may be sensitive, and deletion is destructive.
 
 ```bash
-# Metadata only; do not dump database contents.
+# Requires open session: task
+# List metadata only for the current page's authorized origin.
 playwright-cli -s=task run-code "async page => {
-  return await indexedDB.databases();
+  return await page.evaluate(() => indexedDB.databases());
 }"
 ```
 
-Deleting a database requires explicit authorization unless the browser context is a disposable fixture created for the current test:
-
-```bash
-playwright-cli -s=task run-code "async page => {
-  await page.evaluate(() => indexedDB.deleteDatabase('test-fixture-db'));
-}"
-```
+Database deletion requires explicit approval for the specific database and origin. Use the project's approved cleanup procedure. Close a disposable in-memory session to discard its temporary state.
 
 ## Authentication Workflow
 

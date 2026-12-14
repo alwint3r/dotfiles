@@ -2,7 +2,7 @@
 
 Follow the canonical session and attachment rules in [`command-contract.md`](command-contract.md).
 
-Use the repository's existing package-manager script when available. Otherwise, invoke an already-installed project dependency without allowing an implicit download. Do not install Playwright or browsers automatically. To avoid opening the interactive HTML report, set `PLAYWRIGHT_HTML_OPEN=never`.
+Run existing tests from the project directory. Changes to tests, fixtures, snapshots, and test configuration require an explicit request. Use the project's package-manager script when available. Otherwise invoke an already-installed dependency without downloading packages or browsers. Set `PLAYWRIGHT_HTML_OPEN=never` to suppress the interactive report.
 
 ```bash
 # Run through an existing project script.
@@ -21,7 +21,7 @@ To debug a failing test, run it with Playwright as usual, but set `PWPAUSE=cli` 
 Once instructions are printed, use `playwright-cli` to explore the page. Debugging instructions include a browser name that should be used in `playwright-cli` to attach to the page under test.
 
 ```bash
-log=/tmp/playwright-debug.log
+log="${work:?}/playwright-debug.log"
 
 # Run the test in the background and retain its exact process identifier.
 PLAYWRIGHT_HTML_OPEN=never PWPAUSE=cli \
@@ -42,5 +42,4 @@ wait "$test_pid" 2>/dev/null || true
 
 Keep the task-owned test process running while you explore and look for a fix. In an automated shell workflow, install a trap after assigning `test_pid` so interruption also stops only that process. Do not kill unrelated test or browser processes.
 
-Every action you perform with `playwright-cli` generates corresponding Playwright TypeScript code.
-This code appears in the output and can be copied directly into the test. Most of the time, a specific locator or an expectation should be updated, but it could also be a bug in the app. Use your judgement.
+Use emitted Playwright snippets to diagnose a failure. Distinguish a broken test expectation from an application defect. Propose a test change in the findings unless the user requested implementation of test changes.

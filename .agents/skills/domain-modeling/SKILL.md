@@ -5,7 +5,12 @@ description: Build and sharpen a project's domain model. Use when the user wants
 
 # Domain Modeling
 
-Actively build and sharpen the project's domain model as you design. This is the *active* discipline — challenging terms, inventing edge-case scenarios, and writing the glossary and decisions down the moment they crystallise. (Merely *reading* `CONTEXT.md` for vocabulary is not this skill — that's a one-line habit any skill can do. This skill is for when you're changing the model, not just consuming it.)
+Read the relevant glossary, existing decisions, and code first. Establish how the user wants to work:
+
+- **Discussion or review:** Challenge terminology, explore concrete cases, and propose changes in chat. Keep files unchanged. Use this mode when write intent is unclear.
+- **Documentation maintenance:** When the user requests file changes, record only confirmed terms and decisions within the requested scope. A request to write an ADR authorizes that record alone.
+
+When another skill coordinates the work, follow its confirmation and write timing rules. In particular, keep interview notes in chat until the interview workflow permits writing.
 
 ## File structure
 
@@ -37,7 +42,7 @@ If a `CONTEXT-MAP.md` exists at the root, the repo has multiple contexts. The ma
 │       └── docs/adr/
 ```
 
-Create files lazily — only when you have something to write. If no `CONTEXT.md` exists, create one when the first term is resolved. If no `docs/adr/` exists, create it when the first ADR is needed.
+Respect existing file conventions. Create a missing glossary or ADR directory only when writing an approved entry. For multiple contexts, follow the map and ask if the target is ambiguous.
 
 ## During the session
 
@@ -57,18 +62,16 @@ When domain relationships are being discussed, stress-test them with specific sc
 
 When the user states how something works, check whether the code agrees. If you find a contradiction, surface it: "Your code cancels entire Orders, but you just said partial cancellation is possible — which is right?"
 
-### Update CONTEXT.md inline
+### Record confirmed terms
 
-When a term is resolved, update `CONTEXT.md` right there. Don't batch these up — capture them as they happen. Use the format in [CONTEXT-FORMAT.md](./CONTEXT-FORMAT.md).
-
-`CONTEXT.md` should be totally devoid of implementation details. Do not treat `CONTEXT.md` as a spec, a scratch pad, or a repository for implementation decisions. It is a glossary and nothing else.
+Use [CONTEXT-FORMAT.md](./CONTEXT-FORMAT.md). Keep the glossary focused on domain definitions and preferred language. Exclude implementation details, working notes, and unresolved proposals. Check for an existing definition before adding a term.
 
 ### Offer ADRs sparingly
 
-Only offer to create an ADR when all three are true:
+Honor explicit requests to document decisions. When suggesting an additional ADR, require all three conditions:
 
 1. **Hard to reverse** — the cost of changing your mind later is meaningful
 2. **Surprising without context** — a future reader will wonder "why did they do it this way?"
 3. **The result of a real trade-off** — there were genuine alternatives and you picked one for specific reasons
 
-If any of the three is missing, skip the ADR. Use the format in [ADR-FORMAT.md](./ADR-FORMAT.md).
+Use [ADR-FORMAT.md](./ADR-FORMAT.md) for approved records. Check the target directory for existing decisions and the next free number. Report the files changed or the proposals awaiting approval.

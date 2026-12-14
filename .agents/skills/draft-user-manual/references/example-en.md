@@ -139,7 +139,7 @@ Expected result: no listening process using that port before first start.
 
 This chapter covers the single most important runtime control file in the `collector` deployment folder. Correct configuration values determine network binding, backend database connectivity, and worker behavior from the moment services start. Finalize these settings before installation so first startup uses intended production values.
 
-Edit `config.json` in the `collector` deployment folder before first startup.
+Edit `config.json` before first startup. Restrict access to approved administrators and service identities. Protect backup copies in the same way. Replace placeholders using the approved secret-handling procedure. Keep real credentials out of commands, logs, and support transcripts.
 
 At minimum, verify these areas:
 
@@ -158,7 +158,7 @@ For PostgreSQL, `db.postgres.dsn` is required. Keep connection pool values posit
 "db": {
   "backend": "postgres",
   "postgres": {
-    "dsn": "postgres://lrscollector:<password>@localhost:5432/lrscollector?sslmode=disable",
+    "dsn": "<protected PostgreSQL connection string>",
     "max_open_conns": 10,
     "max_idle_conns": 5,
     "conn_max_lifetime": "1h",
@@ -271,6 +271,8 @@ What this does:
 
 ### 6.2 Provision deployment database and user
 
+Confirm the target instance and role. This script can change an existing password and prints a connection string that may contain credentials. Use an approved private console. If the output would be captured in logs or transcripts, stop and ask the database administrator for a safe provisioning procedure.
+
 Run in elevated PowerShell:
 
 ```powershell
@@ -286,32 +288,15 @@ Expected outcome:
 - Database user is created or updated
 - Database is created if missing
 - Privileges are granted
-- Script prints a DSN in this format:
-
-```text
-postgres://<DbUser>:<password>@<Host>:<Port>/<DbName>?sslmode=disable
-```
-
-Copy this DSN into `config.json` at `db.postgres.dsn`.
+- The script prints a connection string. Transfer it to the protected `db.postgres.dsn` setting in `config.json` using the approved procedure.
 
 ### 6.3 Run database migrations (PostgreSQL)
 
-Run in `collector` deployment folder:
+Confirm approval for the target database and release. For an existing database, verify the recovery point in Section 10 before proceeding.
 
-```powershell
-.\xtask.exe migrate up --db "postgres://lrscollector:<password>@localhost:5432/lrscollector?sslmode=disable" --db-type postgres
-```
+The package uses `xtask.exe migrate up` and `xtask.exe migrate version`. A password in the `--db` argument can appear in process listings and command history. The package notes do not establish a secure input method. **Stop here** until the database administrator verifies a safe connection method supported by the installed runner.
 
-Expected outcome:
-
-- Migration runner completes without error
-- Database schema is ready for service startup
-
-Optional version check:
-
-```powershell
-.\xtask.exe migrate version --db "postgres://lrscollector:<password>@localhost:5432/lrscollector?sslmode=disable" --db-type postgres
-```
+After the approved migration, verify that the runner completed successfully and the reported schema version matches the release. On failure or a mismatch, keep services stopped and follow Section 13.
 
 ## 7. Install and Start LRS Collector Services
 
@@ -351,7 +336,7 @@ Expected status: both services show `Running`.
 
 ## 8. Post-Deployment Verification
 
-This chapter verifies that deployment is not only installed but operational. Health checks confirm API reachability, OTA page checks confirm admin UI availability, and log inspection confirms startup quality and early runtime behavior. Complete all checks before handing over the system as production-ready.
+Verify the health endpoint, OTA admin page, and logs before releasing the deployment to users. If any check fails, keep the service out of normal use and follow the relevant troubleshooting procedure.
 
 ### 8.1 Health endpoint
 
@@ -435,45 +420,27 @@ Run this sequence in order:
 .\stop-services.ps1
 ```
 
-2. Back up current runtime state:
+2. Verify both services are stopped and confirm no other writer is active. Preserve the previous release, protected `config.json`, logs, and `fw_bin` outside the replacement directory. Have the database owner create a consistent backup of the active database using the approved backend procedure.
 
-- `config.json`
-- database data (`lrs-collector.db` if SQLite is used)
-- `logs\`
-- `fw_bin\`
+3. Record the target, release, schema version, backup identifier, and timestamp. Check that the backup can be read and that a restore on an approved isolated target recovers the expected version and representative records. Stop if recovery cannot be verified.
 
-3. Replace package artifacts with the new release artifacts under the same root:
+4. Replace only the collector release artifacts listed for this upgrade. Preserve runtime data and protected configuration. Changes to PostgreSQL binaries require a separate compatibility and service maintenance procedure.
 
-- `<deploy-root>\collector\*`
-- `<deploy-root>\pgsql\*`
-
-4. Re-check `config.json` values, especially:
+5. Re-check `config.json` values, especially:
 
 - `db.backend`
 - `db.postgres.dsn`
 - `worker.api`
 
-5. Run migrations for your active backend.
+6. Confirm approval for the database change and follow Section 6.3 for PostgreSQL or Section 11.2 for SQLite. Stop on any failure or unexpected schema version.
 
-PostgreSQL:
-
-```powershell
-.\xtask.exe migrate up --db "postgres://lrscollector:<password>@localhost:5432/lrscollector?sslmode=disable" --db-type postgres
-```
-
-SQLite:
-
-```powershell
-.\xtask.exe migrate up --db lrs-collector.db
-```
-
-6. Start services:
+7. Start services:
 
 ```powershell
 .\start-services.ps1
 ```
 
-7. Re-run health and status checks.
+8. Check the service status and repeat Section 8. Verify that expected records are available and synchronization works before restoring normal access.
 
 ## 11. Alternative Database Path: SQLite (Warning)
 
@@ -503,9 +470,13 @@ In `config.json`:
 
 ### 11.2 Run SQLite migrations
 
+Confirm the path to the intended database and approval for this release. For an existing deployment, verify the backup in Section 10 and keep all writers stopped. Run from the `collector` folder:
+
 ```powershell
 .\xtask.exe migrate up --db lrs-collector.db
 ```
+
+Check that the command completed without errors and the schema version matches the release. If the path or version is uncertain, keep the services stopped and contact the database owner.
 
 ### 11.3 Service startup in SQLite mode
 
@@ -517,7 +488,7 @@ Important: ensure `collector` deployment folder remains writable so `lrs-collect
 
 This chapter provides a controlled recovery path for failed or unstable deployments. The objective is to restore a known-good runtime state quickly while protecting database integrity and service consistency. Execute rollback in sequence and always re-run health validation before returning the system to users.
 
-Use rollback when a deployment fails verification.
+If deployment verification fails, confirm that rollback is approved. Record the current application and schema versions. Confirm that the previous release supports the current schema or that a verified, approved recovery point is available. If the recovery path is uncertain, stop and consult the deployment owner.
 
 1. Stop services:
 
@@ -532,10 +503,7 @@ Use rollback when a deployment fails verification.
 - scripts
 - `config.json`
 
-3. Restore database state if required:
-
-- PostgreSQL: restore from database backup or snapshot policy.
-- SQLite: restore backed up `lrs-collector.db` and related WAL/SHM files.
+3. Check schema compatibility before starting the previous release. If data recovery is required, identify writes since the backup, preserve current state, and obtain explicit approval for the affected database and potential data loss. Have the database owner restore the verified recovery point using the backend's recovery procedure. Confirm the restored version and representative records before restarting.
 
 4. Start services:
 
@@ -543,7 +511,7 @@ Use rollback when a deployment fails verification.
 .\start-services.ps1
 ```
 
-5. Validate status and health endpoint.
+5. Repeat the service status and Section 8 checks. Verify expected records and synchronization before reopening access. Escalate any discrepancy to the deployment owner.
 
 ## 13. Troubleshooting
 
@@ -594,8 +562,8 @@ Cause candidates:
 Actions:
 
 1. Verify PostgreSQL service is running.
-2. Re-run `setup-postgres.ps1` to ensure user/password/privileges.
-3. Re-run migration command with corrected DSN.
+2. Check the target, permissions, and last successful migration with the database administrator. Share only redacted diagnostics.
+3. Confirm whether the failed operation changed state. Resume only with an approved retry or recovery procedure.
 
 ### Symptom: worker keeps restarting
 
@@ -653,23 +621,7 @@ Register PostgreSQL service (elevated):
 .\register-postgres-service.ps1 -PgBinDir "..\pgsql\bin" -DataDir ".\postgres-data" -SuperuserPassword (Read-Host -AsSecureString)
 ```
 
-Setup PostgreSQL database/user:
-
-```powershell
-.\setup-postgres.ps1 -PgBinDir "..\pgsql\bin" -SuperuserPassword (Read-Host -AsSecureString) -DbUser lrscollector -DbPassword (Read-Host -AsSecureString)
-```
-
-Run PostgreSQL migrations:
-
-```powershell
-.\xtask.exe migrate up --db "postgres://..." --db-type postgres
-```
-
-Run SQLite migrations:
-
-```powershell
-.\xtask.exe migrate up --db lrs-collector.db
-```
+For provisioning and schema changes, use the checks and procedures in Sections 6, 10, and 11. Confirm the target, approvals, and recovery point before proceeding.
 
 Health check:
 

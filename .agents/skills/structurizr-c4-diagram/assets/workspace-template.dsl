@@ -11,9 +11,9 @@ workspace "System Name" "C4 model for the system in scope." {
 
         external = softwareSystem "External System" "Replace with a real dependency if one exists."
 
-        user -> system "Uses"
-        api -> db "Reads from and writes to" "SQL"
-        api -> external "Calls" "HTTPS/JSON"
+        user -> system.api "Uses"
+        system.api -> system.db "Reads from and writes to" "SQL"
+        system.api -> external "Calls" "HTTPS/JSON"
     }
 
     views {
@@ -30,10 +30,6 @@ workspace "System Name" "C4 model for the system in scope." {
         styles {
             element "Person" {
                 shape Person
-            }
-            element "Software System" {
-            }
-            element "Container" {
             }
             element "Database" {
                 shape Cylinder

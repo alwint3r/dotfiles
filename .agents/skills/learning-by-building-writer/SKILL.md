@@ -24,29 +24,15 @@ Do not use this skill for conversational teaching, study plans, quizzes, concept
 
 For an ambiguous request such as “teach me by building X,” use this skill only when the user requests an authored tutorial, publishable guide, repository document, or tutorial series.
 
-## Core Philosophy
+## What makes a lesson complete
 
-A complete tutorial is one where the reader can:
-
-- build the artifact,
-- verify that it works,
-- debug common failures,
-- modify it intentionally,
-- and reuse the core ideas in another project.
-
-Prefer concrete artifacts, executable steps, observed results, and reusable mental models over broad exposition. Concision removes repetition and generic filler; it must never remove prerequisites, learning-bearing code, causal reasoning, or topic-specific explanation.
-
-A complete tutorial has **pedagogical closure**: the learner may use a declared starter project to run the lesson, but must not need the finished implementation or unrelated source files to discover material the tutorial omitted.
+The learner can build the artifact, verify it, diagnose failures, change it intentionally, and transfer the ideas to another project. The declared starter may supply infrastructure. The tutorial must supply every change and explanation needed to reach the checkpoint.
 
 ## Primary Audience
 
 Default audience: a programmer of any overall experience who may be new to the tutorial's specific topic.
 
-Treat expertise as topic-specific. Do not infer familiarity with a language, API, toolchain, architecture, mathematics, hardware platform, or problem domain from programming tenure or experience in another area.
-
-Use transferable programming knowledge where appropriate, but teach every topic-specific prerequisite required to understand and reproduce the artifact. Keep explanations of already-familiar mechanics concise without skipping unfamiliar concepts.
-
-When the learner does not provide a detailed baseline, assume general programming literacy but no prior knowledge of the tutorial's specific domain, tools, APIs, or conceptual model. Do not hide necessary prerequisites.
+Assume general programming literacy and treat expertise as topic-specific. Teach unfamiliar prerequisites even for experienced programmers. Keep familiar mechanics concise.
 
 ## Source Grounding Hierarchy
 
@@ -61,18 +47,9 @@ Grounding governs the evidence used by the author; it does not transfer the teac
 
 If starting from a topic prompt only, state assumptions and propose an outline before drafting a large tutorial or series.
 
-## Pedagogical Closure
+## Self-contained teaching
 
-The repository may be the declared build substrate and the author's source of truth. It must not become the tutorial's missing chapter or answer key.
-
-A learner may need the declared starter repository to execute the project, but must not need to inspect the finished implementation to obtain omitted:
-
-- concept definitions, rationale, or mechanisms;
-- required implementation or configuration changes;
-- invariants, assumptions, or important tradeoffs;
-- expected observations or failure reasoning.
-
-Never replace teaching material with a naked directive such as “see the source for details,” “the full implementation is in the repository,” “the rest is straightforward,” “implementation omitted for brevity,” or “copy the completed file.” A source path or link may follow an adequate explanation as provenance or optional exploration; it may not stand in for the explanation.
+Explain required concepts, mechanisms, invariants, trade-offs, expected observations, and likely failures in the tutorial. Include every required implementation or configuration change from the declared starting state. Use paths and links for provenance and optional exploration. Avoid directing learners to a finished implementation to fill a gap.
 
 If required material is too large, split the work into smaller complete lessons and mark the remaining scope as planned. If evidence is unavailable, state the bounded unknown and keep the affected material draft or unverified. Do not tell the learner to infer the missing answer from the source, and never present an outline, summary, or source tour as a completed tutorial.
 
@@ -140,33 +117,17 @@ Scale depth to complexity. A simple concept may need a concise definition, purpo
 
 Do not merely paraphrase identifiers or narrate syntax. Explain causality: why this operation happens here, why ordering or representation matters, and what would change if the decision changed. A term named only in prerequisites, a glossary, a code comment, or a source link has not been taught.
 
-## Build-and-Understand Loop
+## Build-and-understand loop
 
-Structure each meaningful implementation increment as:
+For each meaningful increment:
 
-1. introduce the concept, constraint, or domain requirement;
-2. show the exact code or configuration to add or change;
-3. explain the non-obvious blocks and connect them to the concept;
-4. have the learner reproduce the change;
-5. run, test, or inspect the result;
-6. state the expected observation;
-7. explain how the observation supports or corrects the conceptual model.
+1. Name the starting state, file path, and insertion or replacement point. Teach the concept or constraint that motivates the change.
+2. Show a complete diff, code block, or precise edit instructions, including required imports, declarations, dependencies, and configuration.
+3. Explain why the non-obvious operations work, how they relate to the concept, and which invariants they preserve. For systems topics, include relevant memory layout, ownership, platform assumptions, and build flags.
+4. Have the learner reproduce the change and run a specific check. State the expected observation and what it demonstrates. If execution is unavailable, explain how to inspect the result and mark the verification gap.
+5. Connect a likely failure symptom to a diagnostic step, either here or in the debugging section.
 
-### Implementation-increment contract
-
-Every meaningful increment must provide:
-
-- the declared starting state, file path, and insertion or replacement point;
-- a complete diff, edit instruction, or code block sufficient to reproduce the change;
-- all required imports, declarations, dependencies, configuration, and setup changes;
-- the purpose and causal role of every non-obvious line or logical block;
-- an exact verification action when one is available;
-- the expected result and an explanation of what it demonstrates;
-- a relevant failure symptom and diagnostic path, either beside the step or in the page's debugging section.
-
-Apply the **reconstruction test**: the learner must be able to reach the checkpoint from the declared starting state without opening the finished implementation. A full-file checkpoint must not introduce unexplained learning-bearing changes; identify any mechanical additions and summarize their role.
-
-Never substitute finished code for the learning progression. Full-file checkpoints may summarize completed work only after the meaningful increments and their observable effects have been taught.
+Use full-file checkpoints only after teaching the changes. Identify any mechanical additions and explain their role.
 
 ## Verification Policy
 
@@ -242,25 +203,6 @@ Keep unstarted lessons as `planned` entries in `series.md`. Do not create skelet
 
 A page remains `draft` until it passes the mandatory completion audit below.
 
-## Code Presentation
-
-Use a hybrid style:
-
-- small but sufficient snippets to explain concepts;
-- complete diffs or explicit edit instructions for implementation steps;
-- full-file checkpoints only at lesson or milestone boundaries;
-- filenames and paths for every code block when repository context exists.
-
-Classify code before deciding what to show:
-
-- **Learning-bearing code** must appear in the tutorial and be explained at the appropriate conceptual level.
-- **Mechanical scaffolding** may remain in the declared starter project, but the tutorial must identify it, summarize its role, and ensure it hides no lesson objective.
-- **Optional exploration** may point to additional source only after the core implementation and explanation are pedagogically closed.
-
-All learner-authored changes required to reach a checkpoint must be present in the lesson. Repository paths, commits, and links provide location or provenance; they do not replace the necessary excerpt, diff, edit, or explanation.
-
-For C, systems, graphics, embedded, or performance-oriented topics, prefer precise code and build details over prose summaries. Explain memory layout, ownership, platform assumptions, compile flags, and debugging techniques when relevant.
-
 ## Checkpoints and Exercises
 
 Use light practical checkpoints by default:
@@ -277,8 +219,6 @@ Use stronger assessments only when explicitly creating a course.
 Write Markdown by default.
 
 Create starter code, checkpoint files, assets, diagrams, build files, screenshots, or tutorial workspace structure only when explicitly requested.
-
-This companion-file restriction never justifies omitting required code or reasoning from the tutorial text. Even when a starter or checkpoint exists, the page must contain every learning-bearing delta and the explanation needed to understand it.
 
 When companion files are needed, explain the proposed structure before creating a large tree.
 
@@ -303,18 +243,7 @@ If any check fails, revise the page. If the source cannot support a correction, 
 
 ## Review Mode
 
-When reviewing an existing tutorial or series, apply the Mandatory Completion Audit in addition to assessing:
-
-- clear learner baseline and declared starting state;
-- concrete artifact;
-- verified setup/build/run path;
-- incremental steps with sufficient code and conceptual explanation;
-- expected observations or output;
-- common failure modes and diagnostic reasoning;
-- exercises or variations;
-- reusable reference material;
-- next-step path;
-- consistency with the coverage ledger and series plan/index.
+For an existing tutorial or series, apply the completion audit. Also check the learner baseline, setup and run path, modification exercises, reusable reference, navigation, and consistency with the series index and coverage ledger.
 
 Treat naked source-code referrals, unexplained checkpoint code, and concept names without mechanisms as high-priority defects. Provide prioritized findings with concrete fixes. Do not rewrite everything unless asked.
 

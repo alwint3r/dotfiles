@@ -28,7 +28,7 @@ Scan `docs/adr/` for the highest existing number and increment by one.
 
 ## When to offer an ADR
 
-All three of these must be true:
+Apply these criteria to unsolicited suggestions. For an explicit request, follow the user's chosen scope and confirm any missing decision or rationale.
 
 1. **Hard to reverse** — the cost of changing your mind later is meaningful
 2. **Surprising without context** — a future reader will look at the code and wonder "why on earth did they do it this way?"

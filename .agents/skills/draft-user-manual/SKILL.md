@@ -23,14 +23,20 @@ Draft clear, factual manuals for operators or end users. Base the document on re
    - Keep the outline proportional to the requested scope.
 3. Build a practical outline.
    - Typical sections: purpose, scope, prerequisites, installation or deployment, configuration, operation, maintenance, troubleshooting, and rollback or recovery.
-   - Omit sections that are unsupported by the source material.
+   - Omit irrelevant sections. Flag unresolved safety or recovery requirements before the affected procedure.
 4. Draft in the requested language.
    - Use short declarative sentences.
    - Keep steps ordered and explicit.
    - Use tables only when they materially improve scanning.
-5. Verify every claim against the source.
-   - Keep unknowns visibly marked.
-   - Avoid describing unimplemented features, unsupported commands, or speculative operational behavior.
+5. Check that each consequential step has a precondition, expected result, stop condition, and safe next action. Verify technical claims against the source. Mark unknowns and keep blocked procedures visibly incomplete.
+
+## Operational safety
+
+- Document procedures within the requested scope. Writing a manual grants no permission to execute the procedures. Check commands against source or help text without changing the deployment.
+- Before actions that change services, data, or permissions, identify the target, required authority, service impact, and approval needed. Distinguish fresh installation, upgrade, and recovery.
+- Use placeholders for sensitive values. Prefer verified secret prompts or protected configuration. Keep secrets out of command arguments, history, logs, examples, screenshots, and diagnostic output. If secure input is undocumented, state the gap and stop before that step.
+- Before a risky change, specify which data and configuration to preserve, how to verify a usable recovery point, and who can authorize recovery. Distinguish service rollback from restoring data. Include compatibility and data-loss checks before restoring.
+- On partial failure, require a state check before retrying. End with observable service health and data checks. Never invent a rollback command or assume a migration is reversible.
 
 ## Style rules
 
@@ -50,5 +56,5 @@ Draft clear, factual manuals for operators or end users. Base the document on re
 
 ## References
 
-- Read `references/example-en.md` when a concrete English example helps with structure, tone, or section ordering.
+- Read [the English example](references/example-en.md) for structure, tone, or section ordering when helpful. Use project evidence for commands, credentials handling, and deployment details.
 - If the current repository already contains a user manual draft, treat that file as the primary style and fact source for revisions.

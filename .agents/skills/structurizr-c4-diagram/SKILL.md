@@ -14,7 +14,7 @@ By default, produce views up to the container level:
 - one `systemContext` view for the system in scope
 - one `container` view for that same system
 
-Only add component, dynamic, or deployment views when the user explicitly asks for them or when the repository contains enough clear evidence that the deeper model is stable and useful.
+Add component, dynamic, or deployment views only when requested. If the evidence is incomplete, explain which boundaries still need confirmation.
 
 ## Workflow
 
@@ -79,7 +79,7 @@ Default view set:
 - `systemContext`
 - `container`
 
-Optional additional views only when requested or justified by the repository:
+Optional additional views when requested:
 
 - `component`
 - `deployment`
@@ -93,20 +93,28 @@ Start from [`assets/workspace-template.dsl`](./assets/workspace-template.dsl) wh
 
 Preferred conventions:
 
-- Use explicit identifiers such as `user`, `payments`, `payments.api`, `payments.db`.
+- With hierarchical identifiers, declare local names inside the parent and use full paths such as `payments.api` and `payments.db` in model-level relationships.
 - Use explicit view keys such as `"system-context"` and `"containers"`.
 - Keep styles simple unless the user asks for custom branding.
-- Do not add deployment environments, health checks, perspectives, or documentation sections unless the user asked for them or the repository provides strong evidence.
+- Include deployment environments, health checks, perspectives, and documentation sections only when requested and supported by evidence.
 
 ## Validation
 
-If the Structurizr CLI is available, validate the workspace before finishing:
+Run the available CLI against the actual output path. For example:
 
 ```bash
-structurizr validate -workspace workspace.dsl
+if command -v structurizr-cli >/dev/null; then
+  structurizr-cli validate -workspace workspace.dsl
+elif command -v structurizr >/dev/null; then
+  structurizr validate -workspace workspace.dsl
+else
+  printf 'No Structurizr CLI available; manual review required.\n' >&2
+fi
 ```
 
-If validation tooling is unavailable, do a manual pass:
+On a validation error, check the reported line and installed CLI syntax, correct the problem, and rerun. Report any unresolved errors. If the CLI is unavailable, state that validation was manual.
+
+In all cases:
 
 - check that every referenced identifier exists
 - check that each view includes the intended elements

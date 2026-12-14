@@ -9,9 +9,8 @@ Record a browser session as WebM only when a visual recording materially helps d
 ## Basic Recording
 
 ```bash
-mkdir -p /tmp/playwright-task
 playwright-cli -s=task open about:blank
-playwright-cli -s=task video-start /tmp/playwright-task/demo.webm
+playwright-cli -s=task video-start "${work:?}/demo.webm"
 playwright-cli -s=task goto http://localhost:3000
 playwright-cli -s=task snapshot
 playwright-cli -s=task click e1
@@ -31,7 +30,7 @@ playwright-cli -s=task close
 - Delete only recordings created by the current task; do not remove pre-existing files.
 - Stop recording and close the task-owned session on both success and failure.
 
-Use descriptive filenames that identify the test rather than a user. For example, use `/tmp/playwright-task/login-validation.webm` rather than a filename containing an account name.
+Use descriptive filenames such as `login-validation.webm` and omit user identifiers.
 
 ## Tracing vs. Video
 

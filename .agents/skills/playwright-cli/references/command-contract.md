@@ -1,6 +1,6 @@
 # Playwright CLI Command Contract
 
-This is the single source of truth for command lifecycle and syntax used by this skill. It is tested with `playwright-cli 0.1.13`. Run `../scripts/validate-cli-contract.sh` after changing these examples or upgrading the CLI.
+Use the private workspace and unique session names from [the main workflow](../SKILL.md). In later shells, restore `work` to the recorded absolute directory before using these examples. These forms were tested with `playwright-cli 0.1.13`. Run `scripts/validate-cli-contract.sh` from the skill directory after changing examples or upgrading the CLI.
 
 ## Invariants
 
@@ -34,13 +34,15 @@ For an explicitly authorized extension connection:
 
 ```bash
 playwright-cli -s=extension-task attach --extension=chrome
+playwright-cli -s=extension-task snapshot
+playwright-cli -s=extension-task detach
 ```
 
 ## Load Authorized Storage State
 
 ```bash
 playwright-cli -s=auth-task open about:blank
-playwright-cli -s=auth-task state-load /tmp/playwright-task/auth-state.json
+playwright-cli -s=auth-task state-load "${work:?}/auth-state.json"
 playwright-cli -s=auth-task goto https://example.com
 playwright-cli -s=auth-task close
 ```
@@ -59,9 +61,8 @@ playwright-cli -s=trace-task close
 ## Record Video
 
 ```bash
-mkdir -p /tmp/playwright-task
 playwright-cli -s=video-task open about:blank
-playwright-cli -s=video-task video-start /tmp/playwright-task/demo.webm
+playwright-cli -s=video-task video-start "${work:?}/demo.webm"
 playwright-cli -s=video-task goto http://localhost:3000
 # Exercise the requested flow.
 playwright-cli -s=video-task video-stop
@@ -70,13 +71,17 @@ playwright-cli -s=video-task close
 
 ## Inspect Network Activity
 
+Start with an open task session after the relevant navigation. Inspect the request list, then substitute a reviewed request ID only if the headers are safe to display.
+
 ```bash
+# Requires open session: network-task
 playwright-cli -s=network-task requests
+# Only for a known non-sensitive synthetic request:
 playwright-cli -s=network-task request-headers 1
 playwright-cli -s=network-task response-headers 1
 ```
 
-Headers and bodies may contain credentials or personal data. Query only the minimum detail needed and do not reproduce secrets.
+Headers and bodies may contain credentials or personal data. Skip raw output whenever it could reveal secrets.
 
 ## Discover Uncommon Syntax
 

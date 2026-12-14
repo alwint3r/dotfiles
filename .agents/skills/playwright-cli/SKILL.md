@@ -22,62 +22,53 @@ metadata:
 
 ## Command Contract and Preflight
 
-The installed CLI is the source of truth for command syntax. Before first use in an environment, run:
+Use an installed CLI. If it is missing from PATH, check for an existing project binary at `node_modules/.bin/playwright-cli`. Add its absolute directory to PATH for this task only. If neither is available, report the limitation. Installation requires explicit approval, an exact compatible version, and the project's package manager. Preserve lockfile conventions.
+
+Check the actual executable before first use:
 
 ```bash
 playwright-cli --version
 playwright-cli --help
 ```
 
-This skill is tested with the version declared in frontmatter. If the installed version differs, run the bundled contract validator from the skill directory before browser work:
+For a different version, run the bundled validator from this skill's directory with the same PATH. It checks documented syntax and runs a disposable local session on `about:blank` with empty synthetic state, tracing, and video. It never needs real credentials.
 
 ```bash
 bash scripts/validate-cli-contract.sh
 ```
 
+For an offline documentation check, `bash scripts/validate-cli-contract.sh --examples-only` checks Bash syntax and named session ordering without launching a browser. Version changes still require the full check.
+
 If validation fails, report the incompatibility. Do not guess at replacement syntax and do not install or upgrade packages automatically.
 
 Read [`references/command-contract.md`](references/command-contract.md) for the canonical lifecycle and command forms. Use the relevant command's `--help` output for uncommon options instead of relying on a copied command catalog.
 
+## Private workspace
+
+Before opening a session, run this in Bash. Keep the printed absolute path. In later shells restore `work`, PATH, and the working directory before running commands. Replace example session names with unique task-owned names. Use absolute paths for approved project inputs.
+
+```bash
+umask 077
+work=$(mktemp -d "${TMPDIR:-/tmp}/playwright-task.XXXXXX") || exit 1
+cd "$work" || exit 1
+printf 'Task directory: %s\n' "$work"
+```
+
 ## Mandatory Session Lifecycle
 
-Commands that operate on a browser require an open or attached session. Follow exactly one entry path.
-
-### New isolated browser
-
-```bash
-playwright-cli -s=task-unique-id open about:blank
-# Optionally load authorized state or start tracing/video here.
-playwright-cli -s=task-unique-id goto https://example.com
-# Interact and inspect.
-playwright-cli -s=task-unique-id close
-```
-
-### Attach to a bound Playwright browser
-
-```bash
-playwright-cli -s=test-debug attach test-worker-abcdef
-playwright-cli -s=test-debug snapshot
-playwright-cli -s=test-debug detach
-```
-
-Do not call `open` after `attach`. Connecting through a browser extension is also an attach operation and requires explicit authorization:
-
-```bash
-playwright-cli -s=extension-task attach --extension=chrome
-```
+Choose one entry path from the [command contract](references/command-contract.md): open an isolated browser, or attach to an explicitly authorized existing browser. Close only a browser you opened. Detach from attached browsers. A snippet labeled `Requires open session` continues an existing task session.
 
 ## Core Interaction Workflow
 
 1. Create a collision-resistant session name for the task.
-2. Open `about:blank` or attach to the explicitly authorized browser.
+2. Open `about:blank` or attach to the explicitly authorized browser. For a simple unauthenticated visit without setup, open the target directly.
 3. Load authorized state, start trace/video capture, or configure permissions only if needed.
 4. Navigate to the intended origin.
 5. Take a snapshot and interact using element refs.
 6. Capture only the minimum evidence needed.
-7. Stop active recording and close or detach the task-owned session.
+7. Stop active recording and close or detach the task-owned session, including on failure.
 
-Example:
+Example for an authorized local form. Read each snapshot before selecting refs; replace the example refs with the current values.
 
 ```bash
 playwright-cli -s=form-check-unique open http://localhost:3000/contact
@@ -93,38 +84,9 @@ After commands that change navigation or page state, use the resulting automatic
 
 ## State, Tracing, and Video Ordering
 
-Open the browser before loading state or starting capture. Load state before navigating to the authenticated destination:
+Open `about:blank`, load authorized state if needed, then navigate. For synthetic flows start capture before navigation. Avoid recording sensitive state. Give the output filename to `video-start`; `video-stop` takes no argument.
 
-```bash
-playwright-cli -s=auth-task open about:blank
-playwright-cli -s=auth-task state-load /tmp/playwright-task/auth-state.json
-playwright-cli -s=auth-task goto https://example.com
-```
-
-Start tracing after opening and before target navigation:
-
-```bash
-playwright-cli -s=trace-task open about:blank
-playwright-cli -s=trace-task tracing-start
-playwright-cli -s=trace-task goto http://localhost:3000
-# Reproduce the issue.
-playwright-cli -s=trace-task tracing-stop
-playwright-cli -s=trace-task close
-```
-
-Pass the output filename to `video-start`; `video-stop` takes no filename:
-
-```bash
-mkdir -p /tmp/playwright-task
-playwright-cli -s=video-task open about:blank
-playwright-cli -s=video-task video-start /tmp/playwright-task/demo.webm
-playwright-cli -s=video-task goto http://localhost:3000
-# Exercise the flow.
-playwright-cli -s=video-task video-stop
-playwright-cli -s=video-task close
-```
-
-Use `requests` and the narrow `request-*` commands for network inspection. Request details may contain credentials or personal data; retrieve and report only what the task requires.
+Use `requests` and the narrow `request-*` commands for network inspection. Retrieve only the minimum required details. Headers and bodies may contain credentials or personal data.
 
 ## Sensitive State
 
@@ -132,29 +94,13 @@ Storage-state files can contain reusable authentication credentials. Do not insp
 
 Do not use general cookie-listing commands. For synthetic tests, set and delete only a known non-secret fixture cookie. Never reproduce cookie values in user-facing output.
 
-Use `--persistent`, `--profile`, `--extension`, `state-load`, `delete-data`, `close-all`, or `kill-all` only with explicit authorization and only when they cannot affect unrelated browser state. See [`references/session-management.md`](references/session-management.md) and [`references/storage-state.md`](references/storage-state.md).
+Use persistent profiles, extension attachment, authenticated state, and destructive session commands only with explicit authorization. Restrict cleanup to task-owned resources. See [session management](references/session-management.md) and [storage state](references/storage-state.md).
 
 ## Artifacts
 
 Create screenshots, traces, videos, downloads, and PDFs only when they materially help the requested task. They may contain private information, authorization headers, DOM content, request bodies, or typed values.
 
-Use a task-specific temporary or ignored directory, report retained artifact paths, and delete only temporary artifacts created by the current task. Never remove pre-existing artifacts.
-
-## Availability and Installation
-
-Use an existing installation first:
-
-```bash
-playwright-cli --version
-```
-
-If unavailable, check for an already-installed project dependency without downloading anything:
-
-```bash
-npx --no-install playwright-cli --version
-```
-
-If neither command works, report that the CLI is unavailable. Do not install packages automatically. If the user explicitly authorizes installation, preserve the repository's package manager and lockfile and use an exact, repository-compatible version. Do not install an unpinned `latest` version or make a global installation unless the user specifically requests it.
+After closing or detaching, remove temporary files from the recorded private directory. Keep only requested artifacts and report their paths. Never remove pre-existing artifacts.
 
 ## References
 

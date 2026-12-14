@@ -18,65 +18,11 @@ Relevant cookbook entry points from the DSL docs:
 - deployment diagrams
 - element styles
 
-## Minimal Workspace Shape
+## Workspace template
 
-```dsl
-workspace "Name" "Description" {
-    !identifiers hierarchical
+Start from the [workspace template](../assets/workspace-template.dsl). It contains the default context and container views, scoped configuration, and styles. Remove sample elements, technologies, and relationships that lack evidence.
 
-    model {
-        user = person "User" "Uses the system."
-
-        system = softwareSystem "System" "Does a thing." {
-            api = container "API" "Exposes the application interface." "Go"
-            db = container "Database" "Stores application state." "PostgreSQL" "Database"
-        }
-
-        ext = softwareSystem "External System" "Provides a dependency."
-
-        user -> system "Uses"
-        api -> db "Reads from and writes to" "SQL"
-        api -> ext "Calls" "HTTPS/JSON"
-    }
-
-    views {
-        systemContext system "system-context" {
-            include *
-            autoLayout lr
-        }
-
-        container system "containers" {
-            include *
-            autoLayout lr
-        }
-
-        styles {
-            element "Person" {
-                shape Person
-                background #ffffff
-                color #000000
-            }
-            element "Software System" {
-                background #ffffff
-                color #000000
-            }
-            element "Container" {
-                background #ffffff
-                color #000000
-            }
-            element "Database" {
-                shape Cylinder
-                background #ffffff
-                color #000000
-            }
-        }
-    }
-
-    configuration {
-        scope softwaresystem
-    }
-}
-```
+With `!identifiers hierarchical`, declarations inside `system` use local names such as `api` and `db`. Relationships at model level use their full paths: `system.api -> system.db "Reads from and writes to" "SQL"`. Top-level people and external systems keep their own identifiers. Apply the same rule when a view references a nested element.
 
 ## Syntax Notes
 
