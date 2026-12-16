@@ -641,8 +641,8 @@ require("lsp.gopls")
 -- Java (Eclipse JDT LS)
 require("lsp.jdtls")
 
--- TypeScript / JavaScript
-require("lsp.tsserver")
+-- Node.js, JavaScript and TypeScript
+require("lsp.tsc")
 
 -- Python (Ty LSP + Ruff formatter)
 require("lsp.ty")
