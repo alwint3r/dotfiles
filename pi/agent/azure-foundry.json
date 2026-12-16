@@ -1,0 +1,79 @@
+{
+	"api": "azure-openai-responses",
+	"apiKey": "$AZURE_FOUNDRY_API_KEY",
+	"models": [
+		{
+			"id": "gpt-6-luna",
+			"name": "GPT-6 Luna (Azure Foundry)",
+			"reasoning": true,
+			"contextWindow": 272000,
+			"maxTokens": 128000,
+			"thinkingLevelMap": {
+				"off": "none",
+				"minimal": "low",
+				"low": "low",
+				"medium": "medium",
+				"high": "high",
+				"xhigh": "xhigh",
+				"max": "max"
+			}
+		},
+		{
+			"id": "gpt-6.1-sol",
+			"name": "GPT-6.1 Sol (Azure Foundry)",
+			"reasoning": true,
+			"input": ["text", "image"],
+			"contextWindow": 272000,
+			"maxTokens": 128000,
+			"thinkingLevelMap": {
+				"off": null,
+				"minimal": null,
+				"low": "low",
+				"medium": "medium",
+				"high": "high",
+				"xhigh": "xhigh",
+				"max": "max"
+			}
+		},
+		{
+			"id": "gpt-6.2-sol",
+			"name": "GPT-6.2 Sol (Azure Foundry)",
+			"reasoning": true,
+			"input": ["text", "image"],
+			"contextWindow": 1050000,
+			"maxTokens": 128000,
+			"thinkingLevelMap": {
+				"off": null,
+				"minimal": null,
+				"low": "low",
+				"medium": "medium",
+				"high": "high",
+				"xhigh": "xhigh",
+				"max": "max"
+			}
+		},
+		{
+			"id": "FW-DeepSeek-V4.1-Flash-1017",
+			"name": "DeepSeek V4.1 Flash 1017 (Azure Foundry)",
+			"api": "openai-completions",
+			"reasoning": true,
+			"input": ["text", "image"],
+			"contextWindow": 1048576,
+			"maxTokens": 384000,
+			"thinkingLevelMap": {
+				"off": "none",
+				"minimal": null,
+				"low": "low",
+				"medium": null,
+				"high": "high",
+				"xhigh": null,
+				"max": "max"
+			},
+			"compat": {
+				"supportsStore": false,
+				"maxTokensField": "max_tokens",
+				"requiresReasoningContentOnAssistantMessages": true
+			}
+		}
+	]
+}
