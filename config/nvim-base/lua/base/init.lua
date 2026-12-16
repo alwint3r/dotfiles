@@ -535,16 +535,15 @@ vim.api.nvim_create_autocmd('LspAttach', {
 	desc = 'LSP keymaps',
 	callback = function(event)
 		local opts = { buffer = event.buf, noremap = true, silent = true }
+
 		vim.keymap.set('n', 'K', vim.lsp.buf.hover, opts)
 		vim.keymap.set('n', 'gd', vim.lsp.buf.definition, opts)
 		vim.keymap.set('n', 'gi', vim.lsp.buf.implementation, opts)
 		vim.keymap.set('n', 'gr', vim.lsp.buf.references, opts)
 		vim.keymap.set('n', '<leader>rn', vim.lsp.buf.rename, opts)
 		vim.keymap.set('n', '<leader>ca', vim.lsp.buf.code_action, opts)
-		vim.keymap.set('i', '(', function()
-			vim.api.nvim_feedkeys('(', 'n', false)
-			vim.defer_fn(function() vim.lsp.buf.signature_help() end, 0)
-		end, opts)
+
+		require('base.signature_help')(event.buf)
 	end,
 })
 

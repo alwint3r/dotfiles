@@ -57,10 +57,6 @@ return function(clangd_arguments)
 			vim.keymap.set('n', 'gi', vim.lsp.buf.implementation, opts)
 			vim.keymap.set('n', '<leader>rn', vim.lsp.buf.rename, opts)
 			vim.keymap.set('n', '<leader>ca', vim.lsp.buf.code_action, opts)
-			vim.keymap.set('i', '(', function()
-				vim.api.nvim_feedkeys('(', 'n', false)
-				vim.defer_fn(function() vim.lsp.buf.signature_help() end, 0)
-			end, opts)
 		end,
 
 		capabilities = require('cmp_nvim_lsp').default_capabilities(),
